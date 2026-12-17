@@ -1627,7 +1627,7 @@ body::before{background:radial-gradient(1100px 520px at 100% -12%,rgba(205,176,1
 }
 </style>
 <style id="bravo-news-css">
-/* ===== Bravo headline — every showroom's Bravo of the month, scrolling below the top bar ===== */
+/* ===== Bravo headline — every showroom's Bravo of the month, scrolling with the Bravo banner on the dashboard ===== */
 #bravoNews{position:relative;display:flex;align-items:stretch;overflow:hidden;color:#F3ECDD;min-height:40px;
   background:linear-gradient(90deg,#0E1A2E,#1A2F52 45%,#0E1A2E);border-bottom:1px solid rgba(230,205,156,.35);box-shadow:inset 0 1px 0 rgba(230,205,156,.18)}
 #bravoNews[hidden]{display:none!important}
@@ -1649,6 +1649,269 @@ body::before{background:radial-gradient(1100px 520px at 100% -12%,rgba(205,176,1
 @keyframes bnShine{from{background-position:120% 0}to{background-position:-20% 0}}
 @media (max-width:700px){#bravoNews{min-height:36px}#bravoNews .bn-lbl{padding:0 12px 0 14px;font-size:.6rem}#bravoNews .bn-lbl em{display:none}#bravoNews .bn-it{font-size:.8rem;padding:0 16px}}
 @media (prefers-reduced-motion:reduce){#bravoNews::after{animation:none}#bravoNews .bn-track{animation:none}#bravoNews .bn-run+.bn-run{display:none}#bravoNews .bn-win{overflow-x:auto}}
+</style>
+<style id="motion-2027">
+/* =====================================================================
+   RAK RETAIL 2027 · MOTION & LAYOUT LAYER
+   · top bar stays pinned while scrolling (same as the retail page)
+   · header never overlaps: it compacts step by step to fit any width
+   · Bravo headline sits with the Bravo banner on the dashboard
+   · live executive cards, sliding tab indicators, scroll reveals,
+     count-ups, +1 bursts, hero light sweep — all paused off screen
+   ===================================================================== */
+
+/* ---------- 1 · pinned top bar ---------- */
+/* overflow-x:hidden on <html> AND <body> turned <body> into its own scroller, which stopped
+   position:sticky from ever engaging. clip hides sideways overflow without creating a scroller. */
+html,body{overflow-x:clip}
+@supports not (overflow:clip){html{overflow-x:visible!important}}
+.topbar{position:sticky;top:0;z-index:60;transition:background-color .35s var(--ease),box-shadow .35s var(--ease),transform .4s cubic-bezier(.2,.8,.2,1)}
+.topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(201,169,110,.25) 20%,var(--gold-2) 50%,rgba(201,169,110,.25) 80%,transparent);background-size:200% 100%;
+  animation:moSheen 9s linear infinite;transition:opacity .4s}
+.topbar.is-stuck{background:color-mix(in srgb,var(--bg) 74%,transparent);box-shadow:0 16px 36px -24px rgba(11,21,38,.5)}
+body.dark .topbar.is-stuck{box-shadow:0 16px 36px -20px rgba(0,0,0,.8)}
+.topbar.is-stuck::after{opacity:1}
+@keyframes moSheen{from{background-position:100% 0}to{background-position:-100% 0}}
+
+/* ---------- 2 · header layout: never overlapping ---------- */
+.catswitch{position:relative}
+.top-right{min-width:0}
+.top-right>*{flex:none}
+@media (min-width:1061px){
+  .topbar-in{grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);column-gap:18px}
+  /* these were hidden at fixed widths; the fit steps below now decide from the real space */
+  .topbar:not(.fit-1) .catswitch small{display:block}
+  .topbar:not(.fit-1) .catswitch button{padding-block:5px}
+  .topbar:not(.fit-2) #connPill>span{display:inline}
+  .topbar:not(.fit-2) #connPill{padding:6px 12px}
+  .topbar:not(.fit-2) #currentUserChip:not([hidden]){display:inline-flex!important}
+  .topbar.fit-4 .topbar-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title right" "cat cat";row-gap:10px}
+  .topbar.fit-4 .tb-title{grid-area:title} .topbar.fit-4 .top-right{grid-area:right} .topbar.fit-4 .catswitch{grid-area:cat;justify-self:center}
+}
+@media (max-width:1060px){
+  .topbar-in{display:grid;grid-template-columns:minmax(118px,1fr) auto;grid-template-areas:"title right" "cat cat";gap:10px 12px;padding:10px 18px 12px;min-height:0}
+  .tb-title{grid-area:title;min-width:0}
+  .tb-title .logo{display:block;flex:none;height:24px}
+  .tb-title>div:not(.tb-store){display:block;min-width:0}
+  .tb-title h2,.tb-title small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tb-title small{display:block!important}
+  .tb-store{display:none!important}
+  .top-right{grid-area:right;margin-left:0;justify-self:end;gap:6px}
+  .catswitch{grid-area:cat;order:0;width:100%;display:flex;justify-content:stretch}
+  .catswitch button{flex:1 1 0;min-width:0;justify-content:center}
+  .catswitch button>span:last-child{min-width:0}
+  .catswitch b,.catswitch small{overflow:hidden;text-overflow:ellipsis}
+  .secnav{padding:0 18px 10px}
+}
+@media (max-width:760px){
+  .topbar-in{padding:9px 12px 10px;gap:9px 10px}
+  .tb-title{gap:9px}
+  .tb-title .logo{height:20px}
+  .tb-title h2{font-size:1.08rem}
+  .tb-title small{font-size:.62rem;margin-top:2px}
+  .catswitch small{display:none}
+  .catswitch button{padding:5px 6px}
+  .secnav{padding:0 12px 9px}
+  .top-right{gap:5px}
+  .top-right .btn-tool{width:36px;height:36px}
+  .catswitch button{gap:6px}
+}
+@media (max-width:400px){ .catswitch .cs-ic{display:none} .catswitch b{font-size:.72rem} }
+/* fit steps (added by script only while something would not fit) */
+.topbar.fit-1 .catswitch small{display:none}
+.topbar.fit-1 .catswitch button{padding-block:6px}
+.topbar.fit-2 #connPill>span,.topbar.fit-2 #gpsChip>span{display:none}
+.topbar.fit-2 #connPill,.topbar.fit-2 #gpsChip{padding:8px}
+.topbar.fit-2 #currentUserChip{display:none!important}
+.topbar.fit-3 .btn-tool.hide-sm{display:none}
+.topbar.fit-3 .catswitch button{padding-inline:6px 10px}
+.topbar.fit-5 .top-right{gap:4px}
+.topbar.fit-5 .top-right .btn-tool{width:32px;height:32px;border-radius:10px}
+.topbar.fit-5 .top-right .btn-tool svg{width:16px;height:16px}
+.topbar.fit-5 .sw-pair button{padding:0 8px;font-size:.62rem;height:28px}
+.topbar.fit-6 .tb-title small{display:none!important}
+.topbar.fit-7 .tb-title .logo{display:none!important}
+.topbar.fit-8 .topbar-in{grid-template-areas:"title right" "pair pair" "cat cat"}
+.topbar.fit-8 .topbar-in>.sw-pair{grid-area:pair;display:flex;justify-self:stretch}
+.topbar.fit-8 .topbar-in>.sw-pair[hidden]{display:none!important}
+.topbar.fit-8 .topbar-in>.sw-pair button{flex:1 1 0}
+/* phones: the title row slides away while scrolling down, the inquiry switch stays */
+@media (max-width:760px){
+  .topbar.is-compact{transform:translateY(calc(-1 * var(--tb-hide,0px)))}
+}
+
+/* ---------- 3 · sliding active indicators ---------- */
+.mo-thumbed{isolation:isolate}
+.mo-thumbed>button{position:relative;z-index:1;transition:color .3s var(--ease),background-color .25s}
+.mo-thumb{position:absolute;left:0;top:0;z-index:0;width:0;height:0;border-radius:10px;pointer-events:none;opacity:0;
+  transition:transform .5s cubic-bezier(.3,1.25,.4,1),width .5s cubic-bezier(.3,1.25,.4,1),height .3s,opacity .25s}
+.catswitch.mo-thumbed button.active{background:transparent!important}
+.catswitch .mo-thumb{background:var(--navy-2);box-shadow:0 8px 18px -10px rgba(14,26,46,.75),inset 0 1px 0 rgba(255,255,255,.12)}
+body.dark .catswitch .mo-thumb{background:var(--raise)}
+.tb-tabs{position:relative}
+.tb-tabs.mo-thumbed button.active{background:transparent!important;box-shadow:none!important}
+.tb-tabs .mo-thumb{border-radius:12px;background:linear-gradient(180deg,#1A2E4F,#0E1A2E);box-shadow:0 6px 16px -8px rgba(14,26,46,.6)}
+body.dark .tb-tabs .mo-thumb{background:linear-gradient(180deg,#2A3F63,#18263E)}
+.tb-tabs .mo-thumb::after{content:"";position:absolute;left:50%;bottom:4px;width:18px;height:2px;margin-left:-9px;border-radius:2px;background:linear-gradient(90deg,#F6E7C1,#C9A96E);box-shadow:0 0 8px rgba(230,205,156,.9)}
+.bottom-nav.mo-thumbed button.active{background:transparent!important}
+.bottom-nav .mo-thumb{border-radius:14px;background:rgba(201,169,110,.16);box-shadow:inset 0 0 0 1px rgba(230,205,156,.14)}
+.bottom-nav button.active svg{animation:moNavPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes moNavPop{40%{transform:translateY(-3px) scale(1.15)}}
+/* phones: all six section buttons fit — nothing cut off at the edge */
+@media (max-width:760px){
+  .bottom-nav{left:8px;right:8px;padding:5px;overflow-x:visible}
+  .bottom-nav button{min-width:0;flex:1 1 0;padding:7px 2px;font-size:.56rem;overflow:hidden;text-overflow:ellipsis}
+  .bottom-nav button svg{width:19px;height:19px}
+}
+
+/* ---------- 4 · Bravo banner + Bravo headline, together on the dashboard ---------- */
+#bravoZone{position:relative}
+#bravoZone #bravoNews{margin:0 0 var(--gap);border-radius:var(--r-lg);border:1px solid rgba(230,205,156,.28);box-shadow:0 18px 40px -26px rgba(8,15,28,.9);min-height:46px}
+#bravoZone #bravoNews .bn-lbl{padding-left:18px}
+#bravoZone.joined #bravoBanner{margin-bottom:0;border-radius:var(--r-lg) var(--r-lg) 0 0;border-bottom-color:transparent;box-shadow:none}
+#bravoZone.joined #bravoNews{border-radius:0 0 var(--r-lg) var(--r-lg);border-top:1px solid rgba(230,205,156,.16);box-shadow:0 22px 44px -26px rgba(8,15,28,.9)}
+#bravoZone.joined #bravoNews .bn-lbl{clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+#bravoBanner>*:not(.bb-conf){position:relative;z-index:1}
+body.dark #bravoBanner small{color:#E6CD9C}   /* --gold-3 turns dark brown in dark mode; the label vanished */
+#bravoBanner .bb-trophy{animation:cxGlow 2.4s ease-in-out infinite,moTrophy 6s ease-in-out infinite}
+@keyframes moTrophy{0%,86%,100%{transform:none}90%{transform:rotate(-10deg) scale(1.08)}94%{transform:rotate(8deg) scale(1.08)}}
+#bravoBanner b{background:linear-gradient(90deg,#FBF6EA 0%,#F6E7C1 40%,#fff 50%,#F6E7C1 60%,#FBF6EA 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:moNameShine 5s linear infinite}
+@keyframes moNameShine{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (max-width:1060px){ body.exm .view[data-view="dash"]>#bravoZone{display:block!important} body.exm #bravoZone #bravoNews{margin-bottom:14px} }
+@media (max-width:700px){ #bravoZone #bravoNews{min-height:40px;border-radius:16px} #bravoZone.joined #bravoNews{border-radius:0 0 16px 16px} #bravoZone.joined #bravoBanner{border-radius:16px 16px 0 0} }
+
+/* ---------- 5 · live executive cards (night stage brought back to life) ---------- */
+.card.cx .cx-gl{display:block!important}
+.card.cx .cx-spark{display:block!important}
+.card.cx .cx-av::after{animation:v34spin 3.6s linear infinite!important;border-top-color:var(--gold-2)!important}
+.card.cx .cx-stage::before{animation:v34spin 14s linear infinite!important;opacity:1!important}
+.card.cx .cx-duty .cx-hand{animation:v34spin 6s linear infinite!important}
+.card.cx .cx-badge.bravo{animation:cxGlow 2.4s ease-in-out infinite!important}
+.card.cx .cx-stage::after{content:"";position:absolute;left:-30%;top:-40%;width:80%;height:110%;z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(157,192,234,.28),transparent);animation:moDrift 11s ease-in-out infinite alternate}
+@keyframes moDrift{to{transform:translate3d(85%,30%,0) scale(1.2)}}
+.card.cx .cx-area{animation:moFade 1.4s ease .5s both}
+.card.cx .c-chips>span{transition:transform .3s var(--ease),background-color .3s}
+.card.cx .c-chips>span:hover{transform:translateY(-2px)}
+.card.cx .ctl-num{display:inline-block}
+.mo-pop{animation:moPop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes moPop{30%{transform:scale(1.28)}60%{transform:scale(.96)}}
+.card.cx.mo-hit .cx-stage{animation:moHit 1s ease-out}
+@keyframes moHit{0%{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 0 rgba(230,205,156,.75)}100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 16px rgba(230,205,156,0)}}
+.card.cx.mo-hit .cx-dot{animation:cxPing .6s ease-out 3}
+/* pointer tilt (mouse only) */
+.mo-tilt{transition:transform .14s linear,box-shadow .35s var(--ease)!important}
+.card.cx.mo-tilt{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px)!important;box-shadow:var(--shadow-3)!important}
+.kpi.mo-tilt{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px)!important}
+/* everything in a card that is off screen stops moving */
+.mo-off,.mo-off *,.mo-off::before,.mo-off::after,.mo-off *::before,.mo-off *::after{animation-play-state:paused!important}
+
+/* ---------- 6 · +1 burst, ripples ---------- */
+.mo-plus1{position:fixed;z-index:9700;pointer-events:none;transform:translate(-50%,-50%);font:800 1.15rem/1 var(--font-num);color:var(--k,var(--walk));
+  text-shadow:0 2px 10px rgba(255,255,255,.9);animation:moPlus1 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+body.dark .mo-plus1{text-shadow:0 2px 12px rgba(0,0,0,.8)}
+@keyframes moPlus1{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}18%{opacity:1;transform:translate(-50%,-90%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
+.mo-dot{position:fixed;z-index:9690;pointer-events:none;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--k,var(--gold-2));
+  animation:moDot .75s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes moDot{0%{transform:rotate(var(--a)) translateY(0) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateY(-34px) scale(.2);opacity:0}}
+.mo-rpl{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+.mo-rpl i{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:moRipple .6s ease-out forwards}
+@keyframes moRipple{to{transform:scale(1);opacity:0}}
+
+/* ---------- 7 · hero: light sweep, rising dust, clock flip ---------- */
+.hero .mo-sweep{position:absolute;inset:-70%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg at 50% 50%,transparent 0 70%,rgba(230,205,156,.11) 80%,transparent 90%);animation:moSpin 20s linear infinite}
+.hero .mo-dust{position:absolute;bottom:-8px;z-index:-1;width:4px;height:4px;border-radius:50%;pointer-events:none;background:rgba(230,205,156,.7);box-shadow:0 0 8px rgba(230,205,156,.9);opacity:0;
+  animation:moDust var(--d,10s) linear var(--dl,0s) infinite}
+@keyframes moDust{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.85}100%{transform:translate3d(var(--dx,20px),-340px,0);opacity:0}}
+@keyframes moSpin{to{transform:rotate(360deg)}}
+.hero::after{background:linear-gradient(90deg,transparent,var(--gold-2),transparent);background-size:200% 100%;animation:moSheen 7s linear infinite}
+#time-h,#time-m{display:inline-block}
+#time .mo-flip{animation:moFlip .6s cubic-bezier(.2,.9,.2,1)}
+@keyframes moFlip{0%{transform:translateY(-38%) rotateX(70deg);opacity:0;filter:blur(3px)}100%{transform:none;opacity:1;filter:none}}
+#heroToday{display:inline-block}
+.hero-split span{transition:transform .3s var(--ease),background-color .3s}
+.hero-split span:hover{transform:translateY(-2px);background:rgba(255,255,255,.13)}
+
+/* ---------- 8 · first entrance after sign-in ---------- */
+body.mo-ready .topbar{animation:moDrop .7s cubic-bezier(.16,1,.3,1) both}
+body.mo-ready .hero{animation:moHeroIn .9s cubic-bezier(.16,1,.3,1) .08s both}
+body.mo-ready .tabbar{animation:moRise .7s cubic-bezier(.16,1,.3,1) .2s both}
+@keyframes moDrop{from{opacity:0;transform:translateY(-18px)}}
+@keyframes moHeroIn{from{opacity:0;transform:translateY(18px) scale(.985)}}
+@keyframes moRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes moFade{from{opacity:0}}
+
+/* ---------- 9 · scroll reveal (panels, tiles, sections — like the retail page) ---------- */
+.rv{opacity:0;transform:translateY(24px)}
+.rv.rv-in{opacity:1;transform:none;transition:opacity .7s var(--ease) var(--rvd,0ms),transform .9s cubic-bezier(.16,1,.3,1) var(--rvd,0ms)!important}
+.section-label::before{content:"";flex:none;align-self:center;width:8px;height:8px;border-radius:2px;transform:rotate(45deg);
+  background:linear-gradient(135deg,#F6E7C1,#C9A96E 50%,#A8854B);box-shadow:0 0 0 3px rgba(201,169,110,.14);margin-right:-4px}
+.section-label::after{transform-origin:left center}
+.section-label.rv::after{transform:scaleX(0)}
+.section-label.rv-in::after{transform:none;transition:transform 1.1s cubic-bezier(.16,1,.3,1) calc(var(--rvd,0ms) + .2s)}
+.rv-in .panel-title .ic,.rv-in.panel .panel-title .ic{animation:moIcon .8s cubic-bezier(.2,1.4,.4,1) calc(var(--rvd,0ms) + .15s) both}
+@keyframes moIcon{from{opacity:0;transform:rotate(-90deg) scale(.4)}}
+.rv-in .lb-rows>*,.rv-in .ep-feed>li,.rv-in .al-list>*,.rv-in .ch-rows>*,.rv-in .share-legend>*,.rv-in .att-grid>*,.rv-in .ops-grid>*,.rv-in .st-tiles>*{animation:moSlide .6s cubic-bezier(.16,1,.3,1) both}
+.rv-in :is(.lb-rows,.ep-feed,.al-list,.ch-rows,.share-legend,.att-grid,.ops-grid,.st-tiles)>:nth-child(2){animation-delay:.05s}
+.rv-in :is(.lb-rows,.ep-feed,.al-list,.ch-rows,.share-legend,.att-grid,.ops-grid,.st-tiles)>:nth-child(3){animation-delay:.1s}
+.rv-in :is(.lb-rows,.ep-feed,.al-list,.ch-rows,.share-legend,.att-grid,.ops-grid,.st-tiles)>:nth-child(4){animation-delay:.15s}
+.rv-in :is(.lb-rows,.ep-feed,.al-list,.ch-rows,.share-legend,.att-grid,.ops-grid,.st-tiles)>:nth-child(5){animation-delay:.2s}
+.rv-in :is(.lb-rows,.ep-feed,.al-list,.ch-rows,.share-legend,.att-grid,.ops-grid,.st-tiles)>:nth-child(n+6){animation-delay:.25s}
+@keyframes moSlide{from{opacity:0;transform:translateX(-14px)}}
+.rv-in canvas{animation:moFade .9s ease .2s both}
+.rv-in .heatmap-grid>*{animation:moCell .5s cubic-bezier(.2,1.4,.4,1) both}
+.rv-in .heatmap-grid>:nth-child(4n+1){animation-delay:.05s} .rv-in .heatmap-grid>:nth-child(4n+2){animation-delay:.12s}
+.rv-in .heatmap-grid>:nth-child(4n+3){animation-delay:.19s} .rv-in .heatmap-grid>:nth-child(4n){animation-delay:.26s}
+@keyframes moCell{from{opacity:0;transform:scale(.6)}}
+.rv-in .kpi-split .split{transform-origin:left center;animation:moGrow 1.1s cubic-bezier(.16,1,.3,1) .25s both}
+.rv-in .kpi-split .split-lg{animation:moFade .8s ease .5s both}
+@keyframes moGrow{from{transform:scaleX(0)}}
+.kpi-num{display:inline-block}
+.panel{transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s cubic-bezier(.16,1,.3,1),border-color .3s}
+@media (hover:hover){.panel:hover{border-color:color-mix(in srgb,var(--gold) 26%,var(--line))}}
+
+
+/* ---------- 11 · violet accent woven into the navy theme ---------- */
+:root{--violet:#6A4FB0;--violet-2:#8E73D6;--violet-glow:rgba(142,115,214,.38);--navy-violet:linear-gradient(135deg,#1A2E4F 0%,#2A2563 60%,#3A2A78 100%)}
+body::before{background:radial-gradient(36vmax 28vmax at 85% 6%,rgba(201,169,110,.26),transparent 62%),radial-gradient(32vmax 28vmax at 6% 30%,rgba(45,93,138,.16),transparent 62%),
+  radial-gradient(34vmax 26vmax at 40% 70%,rgba(142,115,214,.16),transparent 64%),radial-gradient(40vmax 30vmax at 70% 100%,rgba(106,79,176,.14),transparent 64%)}
+body.dark::before{background:radial-gradient(36vmax 28vmax at 85% 6%,rgba(212,180,124,.10),transparent 62%),radial-gradient(32vmax 28vmax at 6% 30%,rgba(45,93,138,.26),transparent 62%),
+  radial-gradient(36vmax 28vmax at 45% 75%,rgba(120,90,200,.20),transparent 64%)}
+/* hero: navy night with a violet horizon */
+.hero{background:linear-gradient(150deg,#0E1A2E 0%,#16204A 55%,#241B52 100%)}
+body.dark .hero{background:linear-gradient(150deg,#0A1222 0%,#121A3C 55%,#1E1646 100%)}
+.hero::before{background:radial-gradient(520px 300px at 92% 0%,rgba(201,169,110,.22),transparent 70%),radial-gradient(600px 320px at 0% 120%,rgba(45,93,138,.32),transparent 70%),
+  radial-gradient(520px 300px at 58% 135%,rgba(142,115,214,.34),transparent 70%),
+  linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/48px 48px}
+.hero .mo-dust:nth-of-type(3n){background:rgba(190,170,245,.75);box-shadow:0 0 8px rgba(160,135,235,.9)}
+/* executive card stage */
+.card.cx .cx-stage{background:radial-gradient(260px 140px at 90% -10%,rgba(214,180,122,.40),transparent 70%),radial-gradient(260px 170px at -10% 120%,rgba(118,88,190,.70),transparent 70%),
+  linear-gradient(160deg,#1C3A66 0%,#1F2758 55%,#1A1540 100%)}
+.card.cx .cx-stage::after{background:radial-gradient(closest-side,rgba(170,145,240,.30),transparent)}
+.card.cx .cx-av::after{border-right-color:var(--violet-2)!important}
+.card.cx::before{background:linear-gradient(90deg,var(--tc),var(--violet-2),var(--tc));background-size:200% 100%}
+/* Bravo banner + headline */
+#bravoBanner{background:radial-gradient(420px 200px at 92% -10%,rgba(230,205,156,.42),transparent 70%),radial-gradient(380px 200px at 10% 130%,rgba(142,115,214,.40),transparent 70%),linear-gradient(160deg,#1A2F52,#1E1B4E 55%,#0E0B24)}
+#bravoNews{background:linear-gradient(90deg,#0E1A2E,#2A2563 45%,#16123A)}
+/* sliding indicators, active states */
+.catswitch .mo-thumb,.tb-tabs .mo-thumb{background:var(--navy-violet);box-shadow:0 8px 20px -10px rgba(76,56,160,.75),inset 0 1px 0 rgba(255,255,255,.14)}
+body.dark .catswitch .mo-thumb,body.dark .tb-tabs .mo-thumb{background:linear-gradient(135deg,#2A3F63,#3A2E78)}
+@media (max-width:1060px){ .bottom-nav{background:linear-gradient(135deg,color-mix(in srgb,var(--navy) 94%,transparent),color-mix(in srgb,#251E58 94%,transparent))} }
+.bottom-nav .mo-thumb{background:linear-gradient(135deg,rgba(201,169,110,.18),rgba(142,115,214,.22))}
+/* small violet touches */
+.kpi::before{background:linear-gradient(90deg,var(--cat),var(--violet-2) 60%,transparent)}
+.section-label::after{background:linear-gradient(90deg,var(--line-2),color-mix(in srgb,var(--violet-2) 35%,transparent) 40%,transparent)}
+.topbar::after{background:linear-gradient(90deg,transparent,rgba(142,115,214,.35) 20%,var(--gold-2) 50%,rgba(142,115,214,.35) 80%,transparent);background-size:200% 100%}
+@media (hover:hover){.panel:hover{border-color:color-mix(in srgb,var(--violet-2) 28%,var(--line))}}
+
+/* ---------- 10 · accessibility & print ---------- */
+@media (prefers-reduced-motion:reduce){
+  .rv{opacity:1!important;transform:none!important}
+  .hero .mo-sweep,.hero .mo-dust,.mo-plus1,.mo-dot,.mo-rpl{display:none!important}
+  .topbar.is-compact{transform:none}
+}
+@media print{.rv{opacity:1!important;transform:none!important}.topbar{position:static}.hero .mo-sweep,.hero .mo-dust{display:none}}
 </style>
 </head>
 <body>
@@ -1813,7 +2076,6 @@ body::before{background:radial-gradient(1100px 520px at 100% -12%,rgba(205,176,1
         <button type="button" data-target="#secRecords">Export</button>
       </nav>
     </header>
-    <div id="bravoNews" hidden role="marquee" aria-label="Bravo of the month — all showrooms"><div class="bn-lbl"><i>🏆</i><span>Bravo<em> of <span id="bnMonth"></span></em></span></div><div class="bn-win"><div class="bn-track" id="bnTrack"></div></div></div>
 
     <main class="container">
       <section class="hero">
@@ -1862,7 +2124,10 @@ body::before{background:radial-gradient(1100px 520px at 100% -12%,rgba(205,176,1
 
       <!-- ════════ DASHBOARD ════════ -->
       <div class="view" data-view="dash">
-        <div id="bravoBanner" hidden></div>
+        <div class="bravo-zone" id="bravoZone">
+          <div id="bravoBanner" hidden></div>
+          <div id="bravoNews" hidden role="marquee" aria-label="Bravo of the month — all showrooms"><div class="bn-lbl"><i>🏆</i><span>Bravo<em> of <span id="bnMonth"></span></em></span></div><div class="bn-win"><div class="bn-track" id="bnTrack"></div></div></div>
+        </div>
         <div class="section-label" id="secOverview" data-sec><span>Overview</span><em id="catNote">Showing walk-ins + phone inquiries</em></div>
         <div class="kpis">
           <div class="kpi k1"><div class="kpi-head"><h3>Today</h3><span class="kpi-ic"><svg><use href="#i-sun"/></svg></span></div>
@@ -7560,6 +7825,287 @@ function dutyGate(name, retry) {
         draw(); return true;
     }
     const boot = setInterval(() => { if (listen()) { clearInterval(boot); setInterval(listen, 60000); } }, 500);
+})();
+</script>
+<script id="motion-2027-js">
+/* =====================================================================
+   RAK RETAIL 2027 · motion & layout layer (see <style id="motion-2027">)
+   Purely visual: it never writes data and only wraps render helpers.
+   ===================================================================== */
+(function () {
+    const RM = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const still = () => RM.matches;
+    const HOVER = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const PHONE = window.matchMedia("(max-width: 760px)");
+    const $1 = s => document.querySelector(s);
+    const raf = fn => { let q = 0; return () => { if (q) return; q = requestAnimationFrame(() => { q = 0; fn(); }); }; };
+    const num = t => { const v = parseFloat(String(t || "").replace(/[^0-9.\-]/g, "")); return isFinite(v) ? v : null; };
+    const show = v => (typeof fmt === "function" ? fmt(v) : String(Math.round(v)));
+
+    /* ---------- 1 · pinned top bar: stuck shadow + phone compact mode ---------- */
+    const bar = $1(".topbar"), inner = bar && bar.querySelector(".topbar-in"), cat = $1("#catSeg");
+    let lastY = window.scrollY || 0, stuck = false;
+    const onScroll = raf(() => {
+        if (!bar) return;
+        const y = window.scrollY || 0;
+        if (!stuck && y > 24) { stuck = true; bar.classList.add("is-stuck"); }
+        else if (stuck && y < 4) { stuck = false; bar.classList.remove("is-stuck"); }
+        if (PHONE.matches && !still()) {
+            if (y > 160 && y > lastY + 6) bar.classList.add("is-compact");
+            else if (y < lastY - 6 || y < 120) bar.classList.remove("is-compact");
+        } else bar.classList.remove("is-compact");
+        lastY = y;
+    });
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    /* ---------- 2 · header fit: step down until nothing overlaps ---------- */
+    const FITS = ["fit-1", "fit-2", "fit-3", "fit-4", "fit-5", "fit-6", "fit-7"];
+    const overflowing = lvl => {
+        if (!inner) return false;
+        if (inner.scrollWidth > inner.clientWidth + 1) return true;
+        const r = bar.querySelector(".top-right"), t = bar.querySelector(".tb-title");
+        if (r && r.scrollWidth > r.clientWidth + 1) return true;
+        // the page title may shorten with "…" only once everything else is already compact
+        const h = t && t.querySelector("h2");
+        if (lvl < 5 && h && h.offsetWidth && h.scrollWidth > h.clientWidth + 1) return true;
+        if (r && cat && getComputedStyle(cat).display !== "none") {
+            const a = cat.getBoundingClientRect(), b = r.getBoundingClientRect(), c = t ? t.getBoundingClientRect() : null;
+            const sameRow = Math.abs(a.top - b.top) < a.height / 2;
+            if (sameRow && a.right > b.left - 8) return true;
+            if (c && sameRow && c.right > a.left - 8) return true;
+        }
+        if (r && t) { const b = r.getBoundingClientRect(), c = t.getBoundingClientRect(); if (Math.abs(b.top - c.top) < 20 && c.right > b.left + 1) return true; }
+        return false;
+    };
+    const fit = raf(() => {
+        if (!bar || !inner || !bar.offsetWidth) return;
+        // paired showrooms (RAK | RAK Outlet): on phones the switch gets its own row under the title
+        const sw = document.getElementById("storeSwitch"), home = bar.querySelector(".top-right");
+        if (sw && home) {
+            const want = PHONE.matches && !sw.hidden ? inner : home;
+            if (sw.parentNode !== want) { if (want === home) home.insertBefore(sw, document.getElementById("bellBtn")); else inner.insertBefore(sw, cat); }
+            bar.classList.toggle("fit-8", want === inner);
+        }
+        bar.classList.remove(...FITS);
+        let lvl = 0;
+        for (const f of FITS) {
+            if (!overflowing(lvl)) break;
+            lvl++;
+            if ((f === "fit-4" || f === "fit-1") && window.innerWidth <= 1060) continue;   // tablets & phones: the switch already has its own row
+            bar.classList.add(f);
+        }
+        // how far the title row slides up in phone compact mode
+        if (cat) bar.style.setProperty("--tb-hide", Math.max(0, cat.offsetTop - 8) + "px");
+    });
+    if (bar && window.ResizeObserver) new ResizeObserver(fit).observe(bar);
+    if (bar) new MutationObserver(fit).observe(bar.querySelector(".top-right") || bar, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] });
+    window.addEventListener("resize", fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    fit();
+
+    /* ---------- 3 · sliding active indicators ---------- */
+    function thumb(box) {
+        if (!box || box.querySelector(":scope > .mo-thumb")) return;
+        const t = document.createElement("span"); t.className = "mo-thumb"; t.setAttribute("aria-hidden", "true");
+        box.prepend(t); box.classList.add("mo-thumbed");
+        let first = true;
+        const place = () => {
+            const a = box.querySelector(":scope > button.active:not([hidden])");
+            if (!a || !a.offsetWidth) { t.style.opacity = "0"; return; }
+            if (first || still()) t.style.transition = "none";
+            t.style.width = a.offsetWidth + "px"; t.style.height = a.offsetHeight + "px";
+            t.style.transform = `translate(${a.offsetLeft}px,${a.offsetTop}px)`; t.style.opacity = "1";
+            if (first || still()) { void t.offsetWidth; t.style.transition = ""; first = false; }
+        };
+        const later = raf(place);
+        new MutationObserver(later).observe(box, { subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
+        if (window.ResizeObserver) new ResizeObserver(() => { first = true; later(); }).observe(box);
+        window.addEventListener("resize", () => { first = true; later(); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { first = true; later(); });
+        later();
+    }
+    thumb(cat); thumb($1(".tb-tabs")); thumb($1(".bottom-nav"));
+
+    /* ---------- 4 · Bravo banner + headline joined on the dashboard ---------- */
+    const zone = $1("#bravoZone"), bb = $1("#bravoBanner"), bn = $1("#bravoNews");
+    if (zone && bb && bn) {
+        const join = () => zone.classList.toggle("joined", !bb.hidden && !bn.hidden);
+        new MutationObserver(join).observe(zone, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+        join();
+    }
+
+    /* ---------- 5 · hero light sweep, dust and clock flip ---------- */
+    const hero = $1(".hero");
+    if (hero && !hero.querySelector(".mo-sweep")) {
+        const sw = document.createElement("i"); sw.className = "mo-sweep"; sw.setAttribute("aria-hidden", "true"); hero.prepend(sw);
+        for (let i = 0; i < 9; i++) {
+            const d = document.createElement("i"); d.className = "mo-dust"; d.setAttribute("aria-hidden", "true");
+            d.style.cssText = `left:${6 + i * 11 + (i % 3) * 2}%;--d:${8 + (i % 4) * 2.5}s;--dl:-${(i * 1.7).toFixed(1)}s;--dx:${(i % 2 ? 1 : -1) * (12 + i * 3)}px`;
+            hero.prepend(d);
+        }
+    }
+    ["time-h", "time-m"].forEach(id => {
+        const el = document.getElementById(id); if (!el) return;
+        let prev = el.textContent;
+        new MutationObserver(() => {
+            const now = el.textContent; if (now === prev) return;
+            const was = prev; prev = now;
+            if (still() || !was || !document.body.classList.contains("mo-ready")) return;
+            el.classList.remove("mo-flip"); void el.offsetWidth; el.classList.add("mo-flip");
+        }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+
+    /* ---------- 6 · numbers: pop on change (KPIs, hero) ---------- */
+    if (typeof window.animateNum === "function") {
+        const _an = window.animateNum;
+        window.animateNum = function (el, to) {
+            const from = el ? +el.dataset.v || 0 : 0;
+            const r = _an.apply(this, arguments);
+            try {
+                if (el && from !== to && !still() && document.body.classList.contains("mo-ready") && !document.body.classList.contains("is-loading")) {
+                    el.classList.remove("mo-pop"); void el.offsetWidth; el.classList.add("mo-pop");
+                    setTimeout(() => el.classList.remove("mo-pop"), 800);
+                }
+            } catch (e) {}
+            return r;
+        };
+    }
+
+    /* ---------- 7 · executive cards: count-ups, hit flash, off-screen pause ---------- */
+    const seen = new Map();
+    const tween = (el, from, to, dur, delay) => {
+        if (still() || from === to) { el.textContent = show(to); return; }
+        const t0 = performance.now() + (delay || 0);
+        el.textContent = show(from);
+        const step = now => {
+            if (!el.isConnected) return;
+            const p = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 3);
+            el.textContent = show(Math.round(from + (to - from) * e));
+            if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    };
+    const pop = el => { if (still()) return; el.classList.remove("mo-pop"); void el.offsetWidth; el.classList.add("mo-pop"); setTimeout(() => el.classList.remove("mo-pop"), 800); };
+    const offIO = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("mo-off", !e.isIntersecting)), { rootMargin: "80px" }) : null;
+    function liveCards() {
+        const grid = document.getElementById("grid"); if (!grid) return;
+        let ready = false; try { ready = !!(dataReady.execs && dataReady.walkins); } catch (e) {}
+        let cf = "all"; try { cf = catFilter; } catch (e) {}
+        grid.querySelectorAll(".card.cx").forEach((card, i) => {
+            if (offIO) offIO.observe(card);
+            const nb = card.querySelector(".card-name"), name = nb ? (nb.dataset.name || nb.textContent) : "#" + i;
+            const fields = [["today", card.querySelector(".c-today")], ["w", card.querySelector(".ctl.walkin .ctl-num")], ["p", card.querySelector(".ctl.phone .ctl-num")]];
+            let hit = false;
+            fields.forEach(([f, el]) => {
+                if (!el) return;
+                const v = num(el.textContent); if (v === null) return;
+                const k = name + "|" + cf + "|" + f;
+                if (!ready) { seen.delete(k); return; }
+                if (!seen.has(k)) { if (document.body.classList.contains("mo-ready")) tween(el, 0, v, 900, i * 70); }
+                else if (seen.get(k) !== v) { tween(el, seen.get(k), v, 600, 0); pop(el); hit = true; }
+                seen.set(k, v);
+            });
+            if (hit && !still()) { card.classList.add("mo-hit"); setTimeout(() => card.classList.remove("mo-hit"), 1100); }
+        });
+    }
+    if (typeof window.renderGrid === "function") {
+        const _rg = window.renderGrid;
+        window.renderGrid = function () { if (offIO) document.querySelectorAll("#grid .card.cx").forEach(c => offIO.unobserve(c)); const r = _rg.apply(this, arguments); try { liveCards(); } catch (e) {} return r; };
+    }
+
+    /* ---------- 8 · +1 burst when an entry is saved ---------- */
+    if (typeof window.flashOk === "function") {
+        const _fo = window.flashOk;
+        window.flashOk = function (name, type) {
+            const r = _fo.apply(this, arguments);
+            if (still()) return r;
+            try {
+                document.querySelectorAll(`#grid .ctl.${type} button.plus`).forEach(b => {
+                    if (b.dataset.name !== name) return;
+                    const rc = b.getBoundingClientRect(); if (!rc.width) return;
+                    const x = rc.left + rc.width / 2, y = rc.top + rc.height / 2, k = getComputedStyle(b.closest(".ctl") || b).getPropertyValue("--k") || "";
+                    const p = document.createElement("span"); p.className = "mo-plus1"; p.textContent = "+1";
+                    p.style.cssText = `left:${x}px;top:${y - 6}px;--k:${k}`; document.body.appendChild(p); setTimeout(() => p.remove(), 1200);
+                    for (let i = 0; i < 10; i++) {
+                        const d = document.createElement("i"); d.className = "mo-dot";
+                        d.style.cssText = `left:${x}px;top:${y}px;--a:${i * 36}deg;--k:${i % 2 ? k : "#C9A96E"};animation-delay:${(i % 3) * 20}ms`;
+                        document.body.appendChild(d); setTimeout(() => d.remove(), 900);
+                    }
+                });
+            } catch (e) {}
+            return r;
+        };
+    }
+
+    /* ---------- 9 · ripples on buttons ---------- */
+    const RIP = ".ctl button,.btn,.catswitch button,.tb-tabs button,.tb-acts button,.bottom-nav button,.seg button,.btn-tool,.side-nav button";
+    document.addEventListener("pointerdown", e => {
+        if (still() || e.button > 0) return;
+        const b = e.target.closest(RIP); if (!b || b.disabled || b.classList.contains("busy")) return;
+        if (getComputedStyle(b).position === "static") b.style.position = "relative";
+        let w = b.querySelector(":scope > .mo-rpl");
+        if (!w) { w = document.createElement("span"); w.className = "mo-rpl"; w.setAttribute("aria-hidden", "true"); b.appendChild(w); }
+        const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2;
+        const i = document.createElement("i"); i.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+        w.appendChild(i); setTimeout(() => i.remove(), 650);
+    }, { passive: true });
+
+    /* ---------- 10 · pointer tilt on cards and KPI tiles (mouse only) ---------- */
+    let tilted = null;
+    const untilt = el => { el.classList.remove("mo-tilt"); el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); };
+    document.addEventListener("pointermove", e => {
+        if (e.pointerType !== "mouse" || !HOVER.matches || still()) return;
+        const c = e.target.closest(".card.cx,.kpi");
+        if (c !== tilted) { if (tilted) untilt(tilted); tilted = c; }
+        if (!c) return;
+        const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+        const amp = c.classList.contains("kpi") ? 6 : 4;
+        c.style.setProperty("--ry", (px * amp).toFixed(2) + "deg"); c.style.setProperty("--rx", (-py * amp).toFixed(2) + "deg");
+        c.classList.add("mo-tilt");
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => { if (tilted) { untilt(tilted); tilted = null; } });
+
+    /* ---------- 11 · scroll reveal, replayed each time a section opens ---------- */
+    const io = window.IntersectionObserver && new IntersectionObserver(es => {
+        let k = 0;
+        es.forEach(e => {
+            if (!e.isIntersecting) return;
+            const el = e.target; io.unobserve(el);
+            const d = Math.min(k++, 6) * 80;
+            el.style.setProperty("--rvd", d + "ms"); el.classList.add("rv-in");
+            setTimeout(() => { el.classList.remove("rv", "rv-in"); el.style.removeProperty("--rvd"); }, 1300 + d);
+        });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: .06 });
+    const GRIDS = ".kpis,.grid-2,.ep-pair,.row3,.row21";
+    function targets(view) {
+        const out = [];
+        [...view.children].forEach(el => {
+            if (el.matches(GRIDS)) out.push(...el.children);
+            else if (el.matches(".team-wrap,#grid")) { const me = el.querySelector("#mePanel"); if (me) out.push(me); }
+            else out.push(el);
+        });
+        return out;
+    }
+    function arm(view) {
+        if (!io || still() || !view || view.hidden) return;
+        targets(view).forEach(el => { if (el.classList.contains("rv")) return; el.classList.add("rv"); io.observe(el); });
+    }
+    document.querySelectorAll(".view[data-view]").forEach(v => {
+        new MutationObserver(() => { if (!v.hidden && document.body.classList.contains("mo-ready")) arm(v); }).observe(v, { attributes: true, attributeFilter: ["hidden"] });
+    });
+
+    /* ---------- 12 · go: after sign-in, play the entrance once ---------- */
+    function ready() {
+        if (document.body.classList.contains("mo-ready")) return;
+        document.body.classList.add("mo-ready");
+        document.querySelectorAll(".view[data-view]").forEach(v => { if (!v.hidden) arm(v); });
+        fit();
+    }
+    if (typeof window.unlockApp === "function") {
+        const _ua = window.unlockApp;
+        window.unlockApp = function () { const r = _ua.apply(this, arguments); setTimeout(ready, 60); return r; };
+    }
+    if (window.__appUnlocked) setTimeout(ready, 60);
 })();
 </script>
 </body>
